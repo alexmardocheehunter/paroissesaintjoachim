@@ -1,0 +1,101 @@
+import 'server-only'
+import { createHash, scryptSync, timingSafeEqual } from 'node:crypto'
+import { cookies, headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { COOKIE_SESSION, DUREE_SESSION_S, creerJeton, jetonValide } from './session'
+import { supabaseAdmin } from './supabase'
+
+const MAX_ECHECS_IP = 5           // essais ratés par adresse avant blocage
+const BLOCAGE_IP_MIN = 15
+const MAX_ECHECS_GLOBAL = 30      // essais ratés tous visiteurs confondus, par heure
+const BLOCAGE_GLOBAL_MIN = 30
+
+/** Vérifie un PIN contre l'empreinte ADMIN_PIN_HASH (scrypt:N:r:p:sel:empreinte). */
+export function pinCorrect(pin: string): boolean {
+  const ref = process.env.ADMIN_PIN_HASH?.trim()
+  if (!ref) return false
+  const [algo, N, r, p, sel, attendu] = ref.split(':')
+  if (algo !== 'scrypt' || !sel || !attendu) return false
+  try {
+    const att = Buffer.from(attendu, 'base64url')
+    const calc = scryptSync(pin, Buffer.from(sel, 'base64url'), att.length, { N: +N, r: +r, p: +p, maxmem: 64 * 1024 * 1024 })
+    return calc.length === att.length && timingSafeEqual(calc, att)
+  } catch {
+    return false
+  }
+}
+
+async function cleVisiteur(): Promise<string> {
+  const h = await headers()
+  const ip = (h.get('x-forwarded-for')?.split(',')[0] || h.get('x-real-ip') || 'inconnu').trim()
+  return 'ip:' + createHash('sha256').update(ip + (process.env.ADMIN_SESSION_SECRET ?? '')).digest('hex').slice(0, 32)
+}
+
+type Tentative = { cle: string; echecs: number; premier_echec: string; bloque_jusqua: string | null }
+
+async function lireTentative(cle: string): Promise<Tentative | null> {
+  const { data } = await supabaseAdmin().from('admin_tentatives').select('*').eq('cle', cle).maybeSingle()
+  return data as Tentative | null
+}
+
+/** Renvoie le nombre de minutes de blocage restantes, ou 0. */
+export async function blocageRestant(): Promise<number> {
+  const maintenant = Date.now()
+  for (const cle of [await cleVisiteur(), 'global']) {
+    const t = await lireTentative(cle)
+    if (t?.bloque_jusqua && new Date(t.bloque_jusqua).getTime() > maintenant)
+      return Math.ceil((new Date(t.bloque_jusqua).getTime() - maintenant) / 60000)
+  }
+  return 0
+}
+
+async function noterEchecPour(cle: string, max: number, fenetreMin: number, blocageMin: number) {
+  const t = await lireTentative(cle)
+  const maintenant = Date.now()
+  const fenetreExpiree = !t || maintenant - new Date(t.premier_echec).getTime() > fenetreMin * 60000
+  const echecs = fenetreExpiree ? 1 : t!.echecs + 1
+  await supabaseAdmin().from('admin_tentatives').upsert({
+    cle,
+    echecs,
+    premier_echec: fenetreExpiree ? new Date(maintenant).toISOString() : t!.premier_echec,
+    bloque_jusqua: echecs >= max ? new Date(maintenant + blocageMin * 60000).toISOString() : null,
+  })
+}
+
+export async function noterEchec() {
+  await noterEchecPour(await cleVisiteur(), MAX_ECHECS_IP, BLOCAGE_IP_MIN, BLOCAGE_IP_MIN)
+  await noterEchecPour('global', MAX_ECHECS_GLOBAL, 60, BLOCAGE_GLOBAL_MIN)
+}
+
+export async function effacerEchecs() {
+  await supabaseAdmin().from('admin_tentatives').delete().eq('cle', await cleVisiteur())
+}
+
+export async function ouvrirSession() {
+  const c = await cookies()
+  c.set(COOKIE_SESSION, await creerJeton(), {
+    httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: DUREE_SESSION_S,
+  })
+}
+
+export async function fermerSession() {
+  const c = await cookies()
+  c.delete(COOKIE_SESSION)
+}
+
+export async function estConnecte(): Promise<boolean> {
+  const c = await cookies()
+  return jetonValide(c.get(COOKIE_SESSION)?.value)
+}
+
+/** À appeler au début de chaque action et page admin. */
+export async function exigerAdmin() {
+  if (!(await estConnecte())) redirect('/admin/connexion')
+}
+
+export function adminConfigure(): { ok: boolean; manque: string[] } {
+  const manque = ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY', 'ADMIN_PIN_HASH', 'ADMIN_SESSION_SECRET']
+    .filter(n => !process.env[n]?.trim())
+  if (process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.trim().length < 32) manque.push('ADMIN_SESSION_SECRET (32 caractères minimum)')
+  return { ok: manque.length === 0, manque }
+}
