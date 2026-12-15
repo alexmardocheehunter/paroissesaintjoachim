@@ -36,6 +36,7 @@ export function supabaseAdmin(): SupabaseClient {
 
 /** URL publique d'une image du bucket. */
 export function urlImage(chemin: string | null | undefined): string | null {
+  if (chemin && chemin.startsWith('/photos/')) return chemin // photo livrée avec le site (dossier public/)
   const url = lire('SUPABASE_URL')
   if (!chemin || !url) return null
   return `${url}/storage/v1/object/public/${BUCKET}/${chemin.split('/').map(encodeURIComponent).join('/')}`

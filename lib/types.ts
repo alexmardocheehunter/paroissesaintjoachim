@@ -39,7 +39,7 @@ export type Photo = {
   id: string; album_id: string; chemin: string; largeur: number | null; hauteur: number | null; legende: string | null; ordre: number
 }
 export type Album = {
-  id: string; slug: string; titre: string; date_evenement: string; description: string | null
+  id: string; slug: string; titre: string; date_evenement: string | null; description: string | null
   publie: boolean; couverture_id: string | null
 }
 export type AlbumAvecPhotos = Album & { photos: Photo[]; nb_photos: number }

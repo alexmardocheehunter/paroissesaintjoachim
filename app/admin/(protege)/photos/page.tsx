@@ -7,8 +7,8 @@ import { supabaseAdmin } from '@/lib/supabase'
 
 export default async function AlbumsAdmin({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams
-  const { data } = await supabaseAdmin().from('albums').select('*, photos(count)').order('date_evenement', { ascending: false })
-  const albums = (data ?? []) as { id: string; titre: string; date_evenement: string; publie: boolean; photos: { count: number }[] }[]
+  const { data } = await supabaseAdmin().from('albums').select('*, photos(count)').order('date_evenement', { ascending: false, nullsFirst: false }).order('cree_le', { ascending: false })
+  const albums = (data ?? []) as { id: string; titre: string; date_evenement: string | null; publie: boolean; photos: { count: number }[] }[]
   return (
     <>
       <div className="a-tete"><div><h1>Albums photo</h1><p>Créez un album par événement, puis ajoutez les photos depuis l’ordinateur ou le téléphone.</p></div></div>
@@ -19,7 +19,7 @@ export default async function AlbumsAdmin({ searchParams }: { searchParams: Prom
           <tbody>{albums.map(a => (
             <tr key={a.id}>
               <td><Link href={`/admin/photos/${a.id}`}>{a.titre}</Link></td>
-              <td className="opt">{dateLongue(a.date_evenement)}</td>
+              <td className="opt">{a.date_evenement ? dateLongue(a.date_evenement) : '—'}</td>
               <td className="opt">{a.photos?.[0]?.count ?? 0}</td>
               <td className="opt"><span className={`pastille ${a.publie ? 'oui' : 'non'}`}>{a.publie ? 'Oui' : 'Non'}</span></td>
             </tr>

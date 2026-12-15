@@ -71,7 +71,7 @@ Chaque enregistrement met le site à jour immédiatement (invalidation du cache)
 | `articles` | Actualités | `slug`, `titre`, `resume`, `contenu`, `image_chemin`, `date_publication`, `publie`, `a_la_une` |
 | `evenements` | Agenda | `titre`, `debut`, `fin`, `lieu`, `description`, `publie` |
 | `mouvements` | Mouvements et groupes | `slug`, `nom`, `sous_titre`, `horaire`, `description`, `contact`, `image_chemin` |
-| `albums` | Albums photo | `slug`, `titre`, `date_evenement`, `description`, `couverture_id`, `publie` |
+| `albums` | Albums photo | `slug`, `titre`, `date_evenement` (facultative), `description`, `couverture_id`, `publie` |
 | `photos` | Photos d'album | `album_id`, `chemin`, `largeur`, `hauteur`, `legende`, `ordre` |
 | `pages` | Pages de texte | `slug`, `titre`, `introduction`, `contenu` |
 | `intentions_messe` | Demandes du public | `nom`, `telephone`, `email`, `intention`, `date_souhaitee`, `statut` |
@@ -85,6 +85,7 @@ Migrations : `supabase/migrations/`. Le contenu initial reprend la maquette (fic
 - Avant l'envoi, **le navigateur** réduit chaque photo à 2000 px (JPEG 82 %) et crée une miniature de 640 px. Effets : envoi rapide en 3G/4G, stockage économe (≈ 300 à 500 Ko par photo, soit 2000 à 3000 photos dans le 1 Go gratuit), suppression des métadonnées dont la **position GPS**.
 - Le serveur délivre des **adresses d'envoi signées** à usage unique ; le navigateur dépose les fichiers directement dans Supabase (pas de limite de taille de Vercel).
 - Chemins : `albums/<album>/<uuid>.jpg` + `-mini.jpg`, `site/<uuid>.jpg` pour les autres images.
+- Exception : les premières photos fournies par la paroisse (décembre 2026) sont livrées avec le site dans `public/photos/<album>/` (déjà optimisées, sans métadonnées). Les lignes `photos` pointent vers `/photos/...` ; l'admin les gère comme les autres (légende, ordre, couverture, suppression de la ligne). Les photos ajoutées ensuite depuis l'admin vont dans Supabase Storage.
 - Supprimer une photo, un album ou remplacer une image supprime aussi les fichiers.
 - Les listes affichent les miniatures ; la grande image n'est chargée qu'à l'ouverture.
 

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { EntetePage } from '@/components/site/EntetePage'
 import { Photo } from '@/components/site/Photo'
 import { getAlbums } from '@/lib/data'
-import { dateLongue } from '@/lib/format'
+import { metaAlbum } from '@/lib/format'
 
 export const revalidate = 300
 export const metadata: Metadata = { title: 'Photos', description: 'Les albums photo des événements de la paroisse Saint Joachim.' }
@@ -21,7 +21,7 @@ export default async function Photos() {
                 <Link className="carte" href={`/photos/${a.slug}`} key={a.id}>
                   <Photo chemin={a.photos[0]?.chemin} mini alt="" />
                   <div className="corps">
-                    <div className="meta">{dateLongue(a.date_evenement)} · {a.nb_photos} photo{a.nb_photos > 1 ? 's' : ''}</div>
+                    <div className="meta">{metaAlbum(a.date_evenement, a.nb_photos)}</div>
                     <h2><span className="souligne">{a.titre}</span></h2>
                   </div>
                 </Link>

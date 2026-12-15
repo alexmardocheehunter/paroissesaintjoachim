@@ -10,7 +10,7 @@ import { Filets } from '@/components/site/Revelation'
 import {
   getAnnonces, getArticleALaUne, getDernierAlbum, getEvenementsAVenir, getHoraires, getMouvements, getParametres,
 } from '@/lib/data'
-import { dateLongue, heure, jourNumero, jourSemaine, moisCourt } from '@/lib/format'
+import { dateLongue, heure, jourNumero, jourSemaine, metaAlbum, moisCourt } from '@/lib/format'
 import { messesParJour, photosVue } from '@/lib/vues'
 
 export const revalidate = 300
@@ -163,7 +163,7 @@ export default async function Accueil() {
             <>
               <Galerie photos={photosVue(album.photos)} />
               <div className="album-info">
-                <div><h3>{album.titre}</h3><div className="meta">{dateLongue(album.date_evenement)} · {album.nb_photos} photo{album.nb_photos > 1 ? 's' : ''}</div></div>
+                <div><h3>{album.titre}</h3><div className="meta">{metaAlbum(album.date_evenement, album.nb_photos)}</div></div>
                 <Link className="btn btn-ligne" href={`/photos/${album.slug}`}>Voir l&apos;album <span className="fl">→</span></Link>
               </div>
             </>

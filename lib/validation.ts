@@ -1,7 +1,11 @@
 import 'server-only'
 import type { Champ, Ressource } from './ressources'
 
-export const MOTIF_IMAGE = /^(site|albums\/[0-9a-f-]{36})\/[0-9a-f-]{36}\.jpg$/
+/** Fichier envoyé dans le bucket Supabase. */
+export const MOTIF_STOCKAGE = /^(site|albums\/[0-9a-f-]{36})\/[0-9a-f-]{36}\.jpg$/
+/** Photo livrée avec le site (public/photos). */
+export const MOTIF_STATIQUE = /^\/photos\/[a-z0-9-]+\/[0-9]{2}\.jpg$/
+export const MOTIF_IMAGE = { test: (c: string) => MOTIF_STOCKAGE.test(c) || MOTIF_STATIQUE.test(c) }
 const MOTIF_UUID = /^[0-9a-f-]{36}$/
 
 export type Resultat = { ok: true; valeurs: Record<string, unknown> } | { ok: false; erreurs: Record<string, string> }

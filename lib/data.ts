@@ -101,7 +101,7 @@ function avecPhotos(a: AlbumBrut): AlbumAvecPhotos {
 
 export async function getAlbums(): Promise<AlbumAvecPhotos[]> {
   const r = await lire<AlbumBrut[]>('albums', [], () =>
-    supabasePublic().from('albums').select('*, photos(*)').order('date_evenement', { ascending: false }).order('cree_le', { ascending: false }))
+    supabasePublic().from('albums').select('*, photos(*)').order('date_evenement', { ascending: false, nullsFirst: false }).order('cree_le', { ascending: false }))
   return r.map(avecPhotos)
 }
 

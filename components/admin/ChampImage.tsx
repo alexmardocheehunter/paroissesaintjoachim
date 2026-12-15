@@ -7,7 +7,8 @@ export function ChampImage({ nom, valeur, urlBase, label }: { nom: string; valeu
   const [chemin, setChemin] = useState(valeur ?? '')
   const [etat, setEtat] = useState('')
   const input = useRef<HTMLInputElement>(null)
-  const apercu = chemin ? `${urlBase}/${chemin.replace(/\.jpg$/, '-mini.jpg')}` : null
+  const mini = chemin.replace(/\.jpg$/, '-mini.jpg')
+  const apercu = chemin ? (chemin.startsWith('/') ? mini : `${urlBase}/${mini}`) : null
 
   async function choisir(f: File | undefined) {
     if (!f) return

@@ -6,14 +6,14 @@ import { effacerEchecs, exigerAdmin, fermerSession, noterEchec, ouvrirSession, p
 import { RESSOURCES, SLUGS_RESERVES } from '@/lib/ressources'
 import { slugifier } from '@/lib/slug'
 import { BUCKET, cheminMiniature, supabaseAdmin } from '@/lib/supabase'
-import { MOTIF_IMAGE, valider } from '@/lib/validation'
+import { MOTIF_IMAGE, MOTIF_STOCKAGE, valider } from '@/lib/validation'
 
 export type EtatAction = { ok: boolean; message: string; erreurs?: Record<string, string> }
 
 function rafraichirSite() { revalidatePath('/', 'layout') }
 
 async function supprimerImages(chemins: (string | null | undefined)[]) {
-  const liste = chemins.filter((c): c is string => !!c && MOTIF_IMAGE.test(c)).flatMap(c => [c, cheminMiniature(c)])
+  const liste = chemins.filter((c): c is string => !!c && MOTIF_STOCKAGE.test(c)).flatMap(c => [c, cheminMiniature(c)])
   if (!liste.length) return
   const { error } = await supabaseAdmin().storage.from(BUCKET).remove(liste)
   if (error) console.error('[images] suppression :', error.message)
@@ -202,7 +202,7 @@ export async function preparerEnvois(albumId: string | null, nombre: number): Pr
 export async function enregistrerPhotos(albumId: string, photos: { chemin: string; largeur: number; hauteur: number }[]) {
   await exigerAdmin()
   if (!/^[0-9a-f-]{36}$/.test(albumId)) throw new Error('Album invalide')
-  const valides = photos.filter(p => MOTIF_IMAGE.test(p.chemin) && p.chemin.startsWith(`albums/${albumId}/`))
+  const valides = photos.filter(p => MOTIF_STOCKAGE.test(p.chemin) && p.chemin.startsWith(`albums/${albumId}/`))
   if (!valides.length) return { ajoutees: 0 }
   const db = supabaseAdmin()
   const { data: der } = await db.from('photos').select('ordre').eq('album_id', albumId).order('ordre', { ascending: false }).limit(1)

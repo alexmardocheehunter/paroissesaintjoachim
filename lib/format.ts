@@ -36,3 +36,8 @@ export function versChampDateHeure(iso: string | null): string {
   if (!iso) return ''
   return new Date(iso).toISOString().slice(0, 16)
 }
+
+/** « 25 décembre 2026 · 12 photos », sans date si elle n'est pas connue. */
+export function metaAlbum(date: string | null, n: number): string {
+  return [date && dateLongue(date), `${n} photo${n > 1 ? 's' : ''}`].filter(Boolean).join(' · ')
+}

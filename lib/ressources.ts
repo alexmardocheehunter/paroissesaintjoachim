@@ -125,7 +125,7 @@ export const RESSOURCES: Record<string, Ressource> = {
     cle: 'albums', table: 'albums', pk: 'id', titre: 'Albums photo', singulier: 'album',
     champs: [
       { nom: 'titre', label: 'Titre', type: 'texte', requis: true, max: 200 },
-      { nom: 'date_evenement', label: 'Date de l’événement', type: 'date', requis: true },
+      { nom: 'date_evenement', label: 'Date de l’événement', type: 'date', aide: 'Facultatif.' },
       { nom: 'description', label: 'Description', type: 'long', max: 1000 },
       { nom: 'publie', label: 'Publié', type: 'case', defaut: true },
       { nom: 'slug', label: 'Adresse de la page', type: 'texte', max: 80, aide: 'Laissez vide pour la générer depuis le titre.' },
