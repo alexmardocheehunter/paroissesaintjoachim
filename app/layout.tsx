@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import { Anton, Cormorant_Garamond, Source_Sans_3 } from 'next/font/google'
+import { Gelasio } from 'next/font/google'
 import './globals.css'
 
-const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton', display: 'swap' })
-const cormorant = Cormorant_Garamond({ weight: ['500', '600'], style: 'italic', subsets: ['latin'], variable: '--font-cormorant', display: 'swap' })
-const source = Source_Sans_3({ weight: ['400', '600', '700'], subsets: ['latin'], variable: '--font-source', display: 'swap' })
+// Le site est en Georgia (police système). Gelasio a les mêmes proportions et sert de
+// secours sur les appareils sans Georgia (Android notamment).
+const gelasio = Gelasio({ weight: ['400', '500', '700'], style: ['normal', 'italic'], subsets: ['latin'], variable: '--font-gelasio', display: 'swap' })
 
 const site = process.env.NEXT_PUBLIC_SITE_URL?.trim()
 
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', locale: 'fr_CI', siteName: 'Paroisse Saint Joachim' },
 }
 
-export const viewport: Viewport = { themeColor: '#5F2320' }
+export const viewport: Viewport = { themeColor: '#6E2E14' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${anton.variable} ${cormorant.variable} ${source.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={gelasio.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>

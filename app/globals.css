@@ -438,3 +438,260 @@ a:hover .ph>img{transform:scale(1.03)}
 .texte-riche .texte-image img{display:block;width:100%;max-width:960px;height:auto;max-height:80vh;object-fit:cover}
 .texte-riche .texte-image figcaption{font-size:14px;color:var(--encre-douce);margin-top:8px}
 .carte-plan .lbl-photo{background:rgba(255,255,255,.92);color:var(--marron);padding:6px 12px;font-weight:700;width:auto;right:auto}
+
+/* ===================== REBRANDING 2026 · Georgia, mélange beige-blanc, arrondis ===================== */
+:root{
+  --font-georgia: Georgia;
+  /* Cadrage de la photo du curé (horizontal vertical) : ajustez si le visage n'est pas centré */
+  --cadrage-cure: 40% 22%;
+  --f-titre: Georgia,var(--font-gelasio),"Gelasio","Times New Roman",serif;
+  --f-texte: Georgia,var(--font-gelasio),"Gelasio","Times New Roman",serif;
+  --f-citation: Georgia,var(--font-gelasio),"Gelasio","Times New Roman",serif;
+  --marron:#6e2e14; --marron-fonce:#3e180b; --marron-clair:#b8611e; --cuivre:#a9561b; --reflet:#e0913f;
+  --or:#b8611e; --or-doux:#f0b066;
+  --beige:#f2e6d4; --beige-pale:#faf3e8; --filet:#e8d6be;
+  --blanc:#fff; --encre:#2a1a12; --encre-douce:#6b5a4e;
+  /* Mélange de fond : part de beige mêlée au blanc (70 %) */
+  --melange:70%;
+  --beige-mele:color-mix(in srgb,var(--beige) var(--melange),#fff);
+  --fond:radial-gradient(80% 50% at 85% 0%,#fff 0%,transparent 70%),linear-gradient(170deg,#fff 0%,#fdf9f3 30%,var(--beige-mele) 100%);
+  --carte:rgba(255,255,255,.78);
+  --r-s:8px; --r-m:16px; --r-l:28px; --r-pill:999px;
+  --ombre:0 1px 2px rgba(62,24,11,.05),0 12px 32px -14px rgba(62,24,11,.18);
+  --ombre-haute:0 2px 4px rgba(62,24,11,.06),0 24px 48px -18px rgba(62,24,11,.28);
+}
+html{background:var(--beige-mele)}
+body{background:var(--fond);background-attachment:fixed;font-size:17px;line-height:1.7;font-feature-settings:"kern","liga"}
+@media (min-width:1024px){body{font-size:17.5px}}
+::selection{background:var(--or-doux);color:var(--marron-fonce)}
+
+/* Titres : Georgia, casse normale, fins et serrés */
+h1,h2,h3{font-family:var(--f-titre);text-transform:none;letter-spacing:-.012em;font-weight:400;line-height:1.12}
+.titre-section{font-size:32px;margin-top:16px}
+@media (min-width:1024px){.titre-section{font-size:46px}}
+.titre-section em,.bg-beige .titre-section em{background:linear-gradient(100deg,#7a3412 0%,var(--marron-clair) 45%,#c9732a 55%,#8a3d15 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;padding:0 .04em}
+.agenda .titre-section em{border-bottom:0;background:linear-gradient(100deg,#f0b066,#ffd9a8 50%,#e0913f);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Plaque : étiquette fine en petites capitales, pastille arrondie */
+.plaque{font-family:var(--f-texte);font-size:12px;letter-spacing:.2em;color:var(--marron);padding:7px 14px 6px 26px;border-radius:var(--r-pill);font-variant:normal}
+.plaque:before{background:rgba(255,255,255,.7);border:1px solid rgba(110,46,20,.22);border-radius:inherit}
+.plaque:after{content:"";position:absolute;left:13px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--or)}
+.heros .plaque,.ph .plaque,.carte .ph .plaque.sur-photo{color:var(--marron)}
+.heros .plaque:before,.ph .plaque:before{background:rgba(255,255,255,.92);border-color:transparent}
+.agenda .plaque,.panneau .plaque{color:var(--marron)}
+.agenda .plaque:before,.panneau .plaque:before{background:#fff;border-color:transparent}
+.flash .plaque{font-size:11px;padding:5px 12px 4px 24px}
+
+/* Liens et boutons */
+.lien-fleche{font-family:var(--f-texte);font-size:15px;font-style:italic;text-transform:none;letter-spacing:0;font-weight:400;gap:10px}
+.lien-fleche:after{content:"→";font-style:normal}
+.btn{border-radius:var(--r-pill);font-family:var(--f-texte);text-transform:none;letter-spacing:.01em;font-size:16px;font-weight:400;padding-left:26px;padding-right:26px;border-width:1px}
+.btn-plein{background:linear-gradient(180deg,var(--cuivre) 0%,#7a3412 55%,var(--marron) 100%);border-color:#7a3412;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -10px rgba(110,46,20,.75)}
+.btn-plein:hover{background:var(--marron-fonce)}
+.btn-blanc{box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
+.btn-ligne-blanc{border-color:rgba(255,255,255,.6);backdrop-filter:blur(6px);background:rgba(255,255,255,.06)}
+.btn-ligne:hover{background:rgba(242,230,212,.6)}
+
+/* En-tête translucide */
+.entete{background:rgba(255,255,255,.72);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.marque .nom{font-family:var(--f-titre);text-transform:none;letter-spacing:0;font-size:21px}
+.marque .lieu{font-family:var(--f-texte);font-size:10px;letter-spacing:.24em;border-radius:var(--r-pill);padding:3px 9px 2px;background:none;color:var(--or);border:1px solid var(--or-doux);margin-top:6px}
+.nav a{font-weight:400;font-size:15.5px;border-radius:var(--r-pill);transition:background var(--rapide),color var(--rapide)}
+.nav a:after{height:1px;bottom:6px;left:16px;right:16px;background:var(--or)}
+.nav a:hover{background:rgba(242,230,212,.55)}
+.panneau{background:linear-gradient(165deg,var(--marron),var(--marron-fonce))}
+.panneau li a{font-family:var(--f-titre);text-transform:none;font-size:30px}
+
+/* Bandeaux */
+.liturgie{font-family:var(--f-texte);font-size:13.5px;letter-spacing:.02em}
+.flash{background:rgba(242,230,212,.55);border-bottom-color:rgba(184,97,30,.25)}
+.flash .flash-lien{font-weight:400;font-style:italic}
+.bg-beige{background:linear-gradient(180deg,rgba(242,230,212,.55),rgba(242,230,212,.25))}
+.bg-pale{background:rgba(250,243,232,.6)}
+
+/* Héros */
+.heros:after{background:linear-gradient(90deg,rgba(62,24,11,.86) 0%,rgba(62,24,11,.5) 45%,rgba(62,24,11,0) 78%)}
+@media (max-width:1023px){.heros:after{background:linear-gradient(rgba(62,24,11,.08),rgba(62,24,11,.3) 30%,rgba(62,24,11,.9) 90%)}}
+.heros h1{font-size:42px;letter-spacing:-.018em;line-height:1.08}
+@media (min-width:1024px){.heros h1{font-size:66px}}
+.heros .theme-label{font-style:italic;text-transform:none;letter-spacing:.02em;font-size:16px;color:var(--or-doux);opacity:1}
+.heros .citation{font-size:20px;opacity:.92;border-left:1px solid rgba(240,176,102,.7);padding-left:18px}
+@media (min-width:1024px){.heros .citation{font-size:22px}}
+
+/* Prochaine messe */
+.prochaine{border-radius:var(--r-m);border-color:rgba(232,214,190,.8);background:rgba(255,255,255,.9);backdrop-filter:blur(10px);box-shadow:var(--ombre-haute)}
+.prochaine .k{font-size:12px;letter-spacing:.2em}
+.prochaine .h{text-transform:none;font-size:30px}
+
+/* Cartes : arrondis, verre clair, ombre douce */
+.carte,.carte-une,.rail>a,.carte-h,.encart,.moyens-liste li{border-radius:var(--r-m);overflow:hidden;background:var(--carte);border-color:rgba(232,214,190,.9);box-shadow:var(--ombre);transition:box-shadow var(--base) var(--courbe),transform var(--base) var(--courbe)}
+.carte:hover,.carte-une:hover,.rail>a:hover{box-shadow:var(--ombre-haute);transform:translateY(-2px)}
+.carte-h{border-left-width:1px;position:relative}
+.carte-h.aujourdhui{border-left-color:rgba(232,214,190,.9);box-shadow:var(--ombre),inset 0 3px 0 var(--or)}
+.carte-h h3{font-size:22px}
+.carte-h .heure{font-family:var(--f-titre);font-size:20px;color:var(--marron);min-width:96px;flex:none}
+.carte-h .quoi{flex:1}
+.badge-auj{font-size:11px;letter-spacing:.18em;color:var(--or)}
+.onglets button{border-radius:var(--r-pill);border-width:1px;text-transform:none;font-family:var(--f-texte);font-weight:400;letter-spacing:0;font-size:15px}
+.carte h2,.carte h3,.rail h3{font-size:23px}
+.carte-une h3{font-size:30px}
+.meta{font-style:italic}
+.tag{font-size:11px;letter-spacing:.2em;color:var(--or)}
+.annonces{border-top:1px solid var(--or)}
+.annonce h3{font-family:var(--f-titre);font-weight:400;font-size:20px}
+.annonces-page{border-top:1px solid var(--or)}
+
+/* Accès rapide : tuiles arrondies séparées */
+.acces{border:0;gap:14px}
+.acces a{border:1px solid rgba(232,214,190,.9);border-radius:var(--r-m);background:var(--carte);box-shadow:var(--ombre);transition:background var(--rapide),box-shadow var(--base),transform var(--base) var(--courbe)}
+.acces a:hover{background:#fff;box-shadow:var(--ombre-haute);transform:translateY(-2px)}
+.acces svg{width:24px;height:24px;stroke:var(--or);stroke-width:1.25px}
+.acces span{font-family:var(--f-titre);text-transform:none;font-size:19px}
+.acces small{font-style:italic}
+
+/* Mot du curé */
+.portrait{border-radius:0 0 var(--r-l) var(--r-l)}
+.mot blockquote{font-size:25px;line-height:1.5;color:var(--encre);position:relative}
+.signature{font-weight:400;font-style:italic;font-size:18px}
+.signature small{font-style:normal;font-size:14px;letter-spacing:.02em}
+
+/* Agenda */
+.agenda{background:radial-gradient(90% 120% at 100% 0%,#8a3d15 0%,transparent 60%),linear-gradient(160deg,var(--marron),var(--marron-fonce))}
+.evt .jour{font-family:var(--f-titre);font-size:58px}
+.evt .mois{font-family:var(--f-texte);font-size:11px;letter-spacing:.2em;border-radius:var(--r-pill);padding:4px 10px 3px}
+.evt h3{font-family:var(--f-titre);font-weight:400;font-size:20px}
+.liste-evts .evt .mois{background:var(--marron)}
+
+/* Photos et galeries */
+.ph{border-radius:0}
+.carte .ph,.carte-une .ph,.rail .ph{border-radius:0}
+.galerie,.mosaique{gap:12px}
+.galerie .ph,.mosaique .ph,.galerie.peu .ph{border-radius:var(--r-m)}
+.carte-plan{border-radius:var(--r-l);box-shadow:var(--ombre)}
+.cadre svg rect{stroke:var(--or)}
+.saint img{border-radius:var(--r-s)}
+.texte-riche .texte-image img,.deux-col img{border-radius:var(--r-m)}
+
+/* Don */
+.don .forte{border-radius:var(--r-l);background:radial-gradient(100% 80% at 100% 0%,#8a3d15,transparent 60%),linear-gradient(160deg,var(--marron),var(--marron-fonce));box-shadow:var(--ombre-haute)}
+.don .forte h3{font-size:30px}
+.moyens span{border-radius:var(--r-pill);font-weight:400;padding:6px 14px}
+.usages b{font-family:var(--f-titre);color:var(--or);font-size:28px}
+.moyens-liste b{text-transform:none;font-size:21px}
+
+/* En-tête de page */
+.entete-page{background:linear-gradient(180deg,rgba(250,243,232,.85),rgba(250,243,232,0));border-bottom:1px solid rgba(184,97,30,.22)}
+.entete-page h1{font-size:38px;letter-spacing:-.018em}
+@media (min-width:1024px){.entete-page h1{font-size:58px}}
+.entete-page .intro{font-style:italic;font-size:19px}
+.fil{font-style:italic}
+.texte-riche h2{font-size:28px}
+
+/* Formulaires */
+.formulaire label{font-weight:400}
+.formulaire input,.formulaire textarea,.formulaire select{border-radius:var(--r-s);border-width:1px;background:rgba(255,255,255,.85)}
+.formulaire input:focus,.formulaire textarea:focus,.formulaire select:focus{box-shadow:0 0 0 4px rgba(184,97,30,.18)}
+.message{border-radius:var(--r-s)}
+
+/* Pied de page */
+.pied{background:radial-gradient(80% 100% at 0% 0%,#5a2410,transparent 60%),var(--marron-fonce)}
+.pied h4{font-family:var(--f-titre);text-transform:none;letter-spacing:0;font-size:20px;color:var(--or-doux)}
+.pied .logo-blanc{border-radius:var(--r-m)}
+.pied-bas{border-top-color:rgba(240,176,102,.22)}
+
+/* Barre mobile */
+.barre{background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.barre a{text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px}
+.barre svg{stroke-width:1.25px}
+
+/* Séparateur */
+.separateur svg{stroke:var(--or)}
+@media (prefers-reduced-motion:reduce){.carte:hover,.carte-une:hover,.rail>a:hover,.acces a:hover{transform:none}}
+
+/* ===== Marrons brillants : reflets cuivrés ===== */
+.btn-ligne{border-color:var(--marron-clair);background:linear-gradient(180deg,#fff,#faf1e4)}
+.plaque:after{background:radial-gradient(circle at 35% 35%,#f0b066,var(--marron-clair))}
+.marque .lieu{color:var(--cuivre);border-color:#e0b98a}
+.carte-une .ph .plaque,.carte .ph .plaque.sur-photo{color:#fff}
+.carte-une .ph .plaque:before,.carte .ph .plaque.sur-photo:before{background:linear-gradient(115deg,#7a3412 0%,var(--marron-clair) 45%,#d98536 55%,#8a3d15 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 16px -8px rgba(62,24,11,.8)}
+.carte-une .ph .plaque:after,.carte .ph .plaque.sur-photo:after{background:#fff}
+.flash .plaque{color:#fff}
+.flash .plaque:before{background:linear-gradient(115deg,#7a3412,var(--marron-clair) 50%,#8a3d15);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.flash .plaque:after{background:#fff}
+.prochaine .pt{background:radial-gradient(circle at 35% 35%,#f0b066,var(--marron-clair) 60%,var(--marron))}
+.agenda,.don .forte{background:radial-gradient(70% 90% at 100% 0%,rgba(224,145,63,.35),transparent 60%),linear-gradient(160deg,#8a3d15 0%,var(--marron) 45%,var(--marron-fonce) 100%)}
+.agenda{box-shadow:inset 0 1px 0 rgba(240,176,102,.35)}
+.evt .mois{color:var(--marron)}
+.liste-evts .evt .mois{background:linear-gradient(180deg,var(--cuivre),var(--marron));color:#fff}
+.pied{background:radial-gradient(60% 80% at 0% 0%,rgba(184,97,30,.25),transparent 60%),linear-gradient(170deg,#5a2410,var(--marron-fonce) 60%)}
+.pied:before{content:"";display:block;height:2px;margin-top:-64px;margin-bottom:62px;background:linear-gradient(90deg,transparent,#b8611e 20%,#f0b066 50%,#b8611e 80%,transparent)}
+.panneau{background:radial-gradient(80% 60% at 100% 0%,rgba(224,145,63,.3),transparent 60%),linear-gradient(165deg,#8a3d15,var(--marron) 40%,var(--marron-fonce))}
+.heros:after{background:linear-gradient(90deg,rgba(62,24,11,.88) 0%,rgba(110,46,20,.55) 45%,rgba(110,46,20,0) 78%)}
+@media (max-width:1023px){.heros:after{background:linear-gradient(rgba(62,24,11,.08),rgba(62,24,11,.3) 30%,rgba(62,24,11,.9) 90%)}}
+.nav a[aria-current]{color:var(--marron)}
+.usages b{background:linear-gradient(180deg,var(--reflet),var(--marron-clair) 60%,var(--marron));-webkit-background-clip:text;background-clip:text;color:transparent}
+::selection{background:#f6d2a8;color:var(--marron-fonce)}
+@keyframes pulse{0%,to{box-shadow:0 0 0 0 rgba(184,97,30,.5)}50%{box-shadow:0 0 0 9px rgba(184,97,30,0)}}
+.ph:before{background:radial-gradient(120% 90% at 30% 20%,rgba(224,145,63,.3),transparent 60%),radial-gradient(90% 70% at 80% 90%,rgba(110,46,20,.65),transparent 70%),linear-gradient(160deg,#7a4a30,#2e140a)}
+
+/* ===== Passe de finition : page plus courte, horaires en gras, portraits centrés ===== */
+/* Rythme vertical resserré */
+.section{padding:56px 0}
+@media (min-width:1024px){.section{padding:76px 0}}
+.tete{margin-bottom:26px}
+.titre-section{margin-top:12px;font-size:30px}
+@media (min-width:1024px){.titre-section{font-size:42px}}
+.heros{min-height:62vh}
+@media (min-width:1024px){.heros{min-height:68vh}}
+.entete-page{padding:40px 0 32px}
+@media (min-width:1024px){.entete-page{padding:56px 0 44px}}
+.pied{padding:56px 0 88px}
+@media (min-width:1024px){.pied{padding-bottom:28px}}
+.pied-bas{margin-top:36px}
+
+/* Horaires : cartes compactes, heures en gras, plus de vide sous les cartes courtes */
+.horaires-grille{gap:18px;align-items:start}
+.carte-h{padding:20px 22px 14px}
+.carte-h h3{font-size:21px;margin-bottom:2px}
+.carte-h .sous{margin-bottom:8px}
+.carte-h li{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:baseline;padding:7px 0}
+.carte-h .heure{font-weight:700;font-size:19px;min-width:0;letter-spacing:-.01em}
+.carte-h .quoi{font-size:14.5px;line-height:1.4}
+.page-h .carte-h{align-self:stretch}
+
+/* Accès rapide plus bas */
+.acces a{min-height:118px;gap:18px;padding:18px 18px 16px}
+@media (max-width:1023px){.acces a{min-height:104px}}
+section[aria-label="Accès rapide"]{padding-bottom:40px!important}
+
+/* Mot du curé : portrait centré dans sa colonne, citation plus courte à l'œil */
+.mot{gap:56px}
+.mot .portrait{width:100%;max-width:380px;justify-self:center;margin:0 auto}
+.portrait>img{object-position:var(--cadrage-cure,40% 22%)}
+.mot blockquote{font-size:22px;line-height:1.55;margin:18px 0 16px}
+@media (max-width:1023px){.mot{gap:28px}.mot .portrait{max-width:280px}.mot blockquote{font-size:19px}}
+
+/* Saint patron : cadre centré lui aussi */
+.saint .cadre{width:100%;justify-self:center;margin:0 auto}
+.saint{gap:56px}
+
+/* Actualités, agenda, cartes */
+.carte-une .corps{padding:20px 24px 22px}
+.carte-une h3{font-size:27px}
+.carte .corps{padding:18px 20px 20px}
+.evt{padding:22px 22px 22px 0}
+.evt .jour{font-weight:700;font-size:52px}
+.rail .corps{padding:16px 18px}
+
+/* Don et contact */
+.don .forte{padding:32px}
+.usages b{font-weight:700}
+.trouver{gap:40px}
+.coord dl{gap:12px}
+
+/* Prochaine messe et pied : chiffres en gras aussi */
+.prochaine .h{font-weight:700;font-size:28px}
+.prochaine{padding:18px 22px}
+@media (min-width:1024px){.pied-grille{grid-template-columns:1.3fr 1.3fr 1fr .8fr}}
+.pied li{line-height:1.5}
+.page-h .carte-h{align-self:start}
