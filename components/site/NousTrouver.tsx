@@ -27,7 +27,7 @@ export function NousTrouver({ p, titreNiveau = 'h2' }: { p: ParamParoisse; titre
           : <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/photos/notre-eglise/01.jpg" alt="L'église Saint Joachim vue depuis le parvis" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-            <a href={lienItineraire(p)} target="_blank" rel="noopener noreferrer" className="lbl" style={{ zIndex: 2 }}>Ouvrir le plan dans Google Maps</a>
+            <a href={lienItineraire(p)} target="_blank" rel="noopener noreferrer" className="lbl lbl-photo" style={{ zIndex: 2 }}>Ouvrir le plan dans Google Maps</a>
           </>}
       </div>
       <div className="coord monte">
