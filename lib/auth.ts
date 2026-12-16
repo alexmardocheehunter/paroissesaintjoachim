@@ -1,5 +1,5 @@
 import 'server-only'
-import { createHash, scryptSync, timingSafeEqual } from 'node:crypto'
+import { createHash, pbkdf2Sync, scryptSync, timingSafeEqual } from 'node:crypto'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { COOKIE_SESSION, DUREE_SESSION_S, creerJeton, jetonValide } from './session'
@@ -10,16 +10,28 @@ const BLOCAGE_IP_MIN = 15
 const MAX_ECHECS_GLOBAL = 30      // essais ratés tous visiteurs confondus, par heure
 const BLOCAGE_GLOBAL_MIN = 30
 
-/** Vérifie un PIN contre l'empreinte ADMIN_PIN_HASH (scrypt:N:r:p:sel:empreinte). */
+/**
+ * Vérifie un PIN contre l'empreinte ADMIN_PIN_HASH. Deux formats acceptés :
+ *   scrypt:N:r:p:sel:empreinte          (npm run pin:hash)
+ *   pbkdf2:sha256:iterations:sel:empreinte (page /admin/connexion, calculée dans le navigateur)
+ */
 export function pinCorrect(pin: string): boolean {
   const ref = process.env.ADMIN_PIN_HASH?.trim()
   if (!ref) return false
-  const [algo, N, r, p, sel, attendu] = ref.split(':')
-  if (algo !== 'scrypt' || !sel || !attendu) return false
+  const parts = ref.split(':')
   try {
-    const att = Buffer.from(attendu, 'base64url')
-    const calc = scryptSync(pin, Buffer.from(sel, 'base64url'), att.length, { N: +N, r: +r, p: +p, maxmem: 64 * 1024 * 1024 })
-    return calc.length === att.length && timingSafeEqual(calc, att)
+    let calc: Buffer, att: Buffer
+    if (parts[0] === 'scrypt' && parts.length === 6) {
+      const [, N, r, p, sel, attendu] = parts
+      att = Buffer.from(attendu, 'base64url')
+      calc = scryptSync(pin, Buffer.from(sel, 'base64url'), att.length, { N: +N, r: +r, p: +p, maxmem: 64 * 1024 * 1024 })
+    } else if (parts[0] === 'pbkdf2' && parts[1] === 'sha256' && parts.length === 5) {
+      const [, , iter, sel, attendu] = parts
+      if (!(+iter >= 100000 && +iter <= 5000000)) return false
+      att = Buffer.from(attendu, 'base64url')
+      calc = pbkdf2Sync(pin, Buffer.from(sel, 'base64url'), +iter, att.length, 'sha256')
+    } else return false
+    return att.length >= 16 && calc.length === att.length && timingSafeEqual(calc, att)
   } catch {
     return false
   }
