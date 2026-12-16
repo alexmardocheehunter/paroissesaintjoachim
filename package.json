@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "pin:hash": "node scripts/hash-pin.mjs",
+    "apify:setup": "node scripts/apify-setup.mjs",
     "secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\""
   },
   "engines": {

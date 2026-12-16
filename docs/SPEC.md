@@ -55,6 +55,7 @@ Accès par **code PIN** (6 à 12 chiffres). Une session dure 12 heures.
 | Mouvements | Fiche avec photo, rencontres, contact |
 | Pages | Textes des pages fixes et nouvelles pages |
 | Intentions de messe | Demandes reçues : nouvelles / traitées / archivées, appel en un clic, suppression |
+| Facebook | Statut de la synchronisation Apify, lancement manuel, import du dernier run, dernières actualités et rendez-vous importés |
 | Paramètres | Grande photo et thème de l'accueil, mot du curé + portrait, coordonnées, GPS, réseaux sociaux, textes et numéros de don, texte sur saint Joachim |
 
 Chaque enregistrement met le site à jour immédiatement (invalidation du cache). Les formulaires valident côté serveur et affichent les erreurs champ par champ.
@@ -76,8 +77,10 @@ Chaque enregistrement met le site à jour immédiatement (invalidation du cache)
 | `pages` | Pages de texte | `slug`, `titre`, `introduction`, `contenu` |
 | `intentions_messe` | Demandes du public | `nom`, `telephone`, `email`, `intention`, `date_souhaitee`, `statut` |
 | `admin_tentatives` | Limitation des essais de PIN et des envois de formulaire | `cle`, `echecs`, `bloque_jusqua` |
+| `synchronisations` | État de la dernière synchronisation Facebook (illisible publiquement) | `source`, `derniere_execution`, `statut`, `message`, `nb_articles`, `nb_evenements`, `dataset_id` |
 
 Migrations : `supabase/migrations/`. Le contenu initial reprend la maquette (fictif, à remplacer).
+Migration `20261216000006_facebook_sync.sql` : ajoute `source`, `source_id`, `source_url` sur `articles` et `evenements` (index unique partiel pour dédupliquer les imports) et crée la table `synchronisations`.
 
 ## 6. Stockage des photos
 

@@ -1,0 +1,15 @@
+{
+  "name": "facebook-dieu-batit-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Scraping de la page Facebook Dieu Batit via Apify : posts, textes, photos",
+  "scripts": {
+    "scrape": "node --env-file=.env src/scrape.mjs",
+    "test-run": "node --env-file=.env src/scrape.mjs --max=5 --no-page-photos",
+    "check": "node --env-file=.env src/check-token.mjs"
+  },
+  "dependencies": {
+    "apify-client": "^3.0.0"
+  }
+}

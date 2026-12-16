@@ -169,7 +169,7 @@ function dateValide(annee: number, mois: number, jour: number): boolean {
  * Exemples reconnus : « #agenda 24/12/2026 à 18h30 », « #agenda 5 janvier 2027 à 9 h ».
  */
 export function extraireEvenement(
-  post: PostFacebook, analyse: PostAnalyse, hashtags: string[], maintenant = new Date(),
+  analyse: PostAnalyse, hashtags: string[], maintenant = new Date(),
 ): EvenementExtrait | null {
   const texte = sansAccents(analyse.texte).toLowerCase()
   if (!texte || !hashtags.some(h => texte.includes(sansAccents(h).toLowerCase()))) return null

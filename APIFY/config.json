@@ -1,0 +1,8 @@
+{
+  "pageUrl": "https://www.facebook.com/DieuBatit",
+  "maxPosts": 600,
+  "scrapePagePhotos": true,
+  "maxPagePhotos": 600,
+  "downloadPhotos": true,
+  "outputDir": "data"
+}

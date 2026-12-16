@@ -24,10 +24,37 @@ npm run dev                  # http://localhost:3000 et http://localhost:3000/ad
 | `SUPABASE_SECRET_KEY` | idem, clé « secret » (ou ancienne `service_role`) | Écritures de l'admin. **Ne jamais la publier.** |
 | `ADMIN_PIN_HASH` | page `/admin/connexion` du site (tant que la variable est vide) ou `npm run pin:hash -- <code>` | Empreinte du PIN (le PIN lui-même n'est stocké nulle part) |
 | `ADMIN_SESSION_SECRET` | `npm run secret` | Signature des sessions (32 caractères minimum) |
-| `NEXT_PUBLIC_SITE_URL` | adresse du site | Plan du site, partage |
+| `NEXT_PUBLIC_SITE_URL` | adresse du site | Plan du site, partage, webhook Apify |
+| `APIFY_TOKEN` | Apify › Account › Integrations | Jeton de l'acteur Facebook (ne jamais le publier) |
+| `APIFY_FACEBOOK_TASK_ID` | `npm run apify:setup` | Tâche Apify planifiée à lancer |
+| `FACEBOOK_SYNC_SECRET` | `npm run apify:setup` | Secret du webhook Apify et de `/api/facebook/sync` |
+| `CRON_SECRET` | `npm run secret` | Rattrapage quotidien Vercel Cron (facultatif) |
 
 Changer le PIN : générer une nouvelle empreinte (`npm run pin:hash`, ou vider `ADMIN_PIN_HASH` pour retrouver l'outil de la page de connexion), la mettre dans Vercel, redéployer.
 Déconnecter tout le monde : remplacer `ADMIN_SESSION_SECRET`.
+
+## Synchronisation Facebook (Apify)
+
+Un jeton API ne surveille rien tout seul : Apify exécute l'acteur `apify/facebook-posts-scraper` sur la page [`DieuBatit`](https://www.facebook.com/DieuBatit) via une **tâche planifiée** (06 h et 18 h, heure d'Abidjan), puis prévient le site par **webhook** dès qu'un run réussit. Le site copie alors les nouvelles publications dans Supabase (`articles`, et `evenements` pour les posts concernés), ainsi que leurs photos dans le bucket `photos` (les URL Facebook expirent). Un **cron Vercel quotidien** rattrape le dernier run réussi si le webhook n'est pas appelé. Tout est aussi pilotable depuis `/admin/facebook`.
+
+Mise en place :
+
+1. Appliquer la migration `supabase/migrations/20261216000006_facebook_sync.sql` dans Supabase (SQL Editor ou `supabase db push`).
+2. Renseigner `APIFY_TOKEN` dans `.env`, puis lancer :
+   ```bash
+   npm run apify:setup -- --site https://paroisse-saint-joachim.vercel.app
+   ```
+   Le script crée (ou met à jour) la tâche Apify, sa planification et le webhook. Il ajoute `APIFY_FACEBOOK_TASK_ID` et `FACEBOOK_SYNC_SECRET` dans `.env`. Sans `--site`, il crée seulement la tâche et la planification ; relancez-le avec l'adresse publique une fois le site déployé.
+3. Recopier dans Vercel (Production et Preview) : `APIFY_TOKEN`, `APIFY_FACEBOOK_TASK_ID`, `FACEBOOK_SYNC_SECRET`, `CRON_SECRET` (généré avec `npm run secret`), puis redéployer.
+
+Comportement :
+
+- Chaque run est limité à **10 posts** (`resultsLimit`), aux publications de moins de 24 h (`onlyPostsNewerThan`) et à **0,25 $** maximum (`maxTotalChargeUsd`) pour rester dans les crédits gratuits Apify. Ne relancez pas l'acteur sur des centaines de posts : 600 posts avaient coûté 3 $.
+- Les posts déjà importés ne sont jamais dupliqués (index unique `source, source_id`) et ne sont pas écrasés : une actualité modifiée dans l'admin garde vos corrections.
+- Par défaut les posts sont publiés directement (`FACEBOOK_AUTO_PUBLISH=true`) ; mettre `false` pour les importer en brouillons à relire dans `/admin/actualites`.
+- **Agenda** : un post contenant le hashtag `#agenda` (modifiable via `FACEBOOK_EVENT_HASHTAGS`) et une date avec une heure lisible crée un rendez-vous, par exemple `#agenda 24/12/2026 à 18h30` ou `#agenda 5 janvier 2027 à 9 h`. Un post ancien ou sans date précise reste une actualité.
+- Un run encore en cours au bout d'une minute est signalé « en cours » ; le webhook ou le cron quotidien termine l'import.
+- Alternative RSS : Facebook ne fournit plus de flux RSS officiel pour les pages ; les ponts tiers (rss.app, RSSHub…) sont non officiels et fragiles. Apify reste la solution retenue.
 
 ## Déployer sur Vercel
 
@@ -45,10 +72,13 @@ Pour une nouvelle base : les exécuter dans l'ordre (SQL Editor ou `supabase db 
 ```
 app/(site)/        pages publiques
 app/admin/         espace d'administration (connexion PIN + pages protégées)
-app/actions/       actions serveur (public, admin)
+app/actions/       actions serveur (public, admin, Facebook)
+app/api/facebook/  webhook Apify et rattrapage cron (/api/facebook/sync)
 components/site/   composants de la maquette (en-tête, galerie, horaires…)
-components/admin/  formulaires, envoi de photos
-lib/               accès aux données, sécurité, validation, calcul liturgique
+components/admin/  formulaires, envoi de photos, synchronisation Facebook
+lib/               accès aux données, sécurité, validation, calcul liturgique, import Facebook
+scripts/           génération du PIN, configuration Apify (apify-setup.mjs)
 proxy.ts           filtre d'accès à /admin
 supabase/          migrations SQL
+vercel.json        cron quotidien de rattrapage de la synchronisation Facebook
 ```

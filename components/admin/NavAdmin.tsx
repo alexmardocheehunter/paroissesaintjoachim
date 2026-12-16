@@ -6,7 +6,7 @@ const LIENS = [
   ['/admin', 'Tableau de bord'], ['/admin/flash', 'Infos flash'], ['/admin/annonces', 'Annonces'],
   ['/admin/actualites', 'Actualités'], ['/admin/agenda', 'Agenda'], ['/admin/horaires', 'Horaires'],
   ['/admin/photos', 'Photos'], ['/admin/mouvements', 'Mouvements'], ['/admin/pages', 'Pages'],
-  ['/admin/intentions', 'Intentions de messe'], ['/admin/parametres', 'Paramètres'],
+  ['/admin/intentions', 'Intentions de messe'], ['/admin/facebook', 'Facebook'], ['/admin/parametres', 'Paramètres'],
 ]
 
 export function NavAdmin() {
