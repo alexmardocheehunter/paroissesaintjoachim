@@ -54,7 +54,7 @@ function lireConfig() {
     actorId: env('APIFY_FACEBOOK_ACTOR_ID') ?? ACTEUR_DEFAUT,
     pageUrl: env('FACEBOOK_PAGE_URL') ?? PAGE_DEFAUT,
     limiteRun: Number.isInteger(limite) && limite >= 1 && limite <= 100 ? limite : 15,
-    onlyPostsNewerThan: env('FACEBOOK_ONLY_POSTS_NEWER_THAN') ?? '1 day',
+    onlyPostsNewerThan: env('FACEBOOK_ONLY_POSTS_NEWER_THAN') ?? '3 days',
     autoPublier: env('FACEBOOK_AUTO_PUBLISH') !== 'false',
     hashtags: normaliserHashtags(env('FACEBOOK_EVENT_HASHTAGS')),
     categorie: (env('FACEBOOK_CATEGORIE') ?? 'Vie paroissiale').slice(0, 60),
@@ -200,7 +200,7 @@ async function copierImage(db: Db, url: string | null): Promise<string | null> {
   if (!url || !hoteImageAutorise(url)) return null
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': UA, Accept: 'image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8' },
+      headers: { 'User-Agent': UA, Accept: 'image/webp,image/png,image/jpeg,*/*;q=0.8' },
       signal: AbortSignal.timeout(20_000),
       cache: 'no-store',
     })
@@ -264,7 +264,7 @@ async function mapLimite<T, R>(items: T[], limite: number, f: (item: T) => Promi
 async function insererArticle(
   db: Db, analyse: PostAnalyse, image: string | null,
   cfg: ReturnType<typeof lireConfig>,
-): Promise<boolean> {
+): Promise<'insere' | 'deja' | 'echec'> {
   for (let essai = 0; essai < 3; essai++) {
     const slug = await slugUnique(db, analyse.slugBase)
     const { error } = await db.from('articles').insert({
@@ -282,17 +282,17 @@ async function insererArticle(
       source_id: analyse.postId,
       source_url: analyse.sourceUrl,
     })
-    if (!error) return true
+    if (!error) return 'insere'
     if (error.code === '23505') {
       // Publication déjà importée par un autre passage, ou slug pris entre-temps.
       const { data } = await db.from('articles').select('id').eq('source', SOURCE).eq('source_id', analyse.postId).maybeSingle()
-      if (data) return false
+      if (data) return 'deja'
       continue
     }
     console.error('[facebook] article', analyse.postId, error.message)
-    return false
+    return 'echec'
   }
-  return false
+  return 'echec'
 }
 
 async function enregistrerEtat(
@@ -356,20 +356,23 @@ async function ingererDataset(
 
   let nbArticles = 0, nbEvenements = 0, echecs = 0
 
-  const resultats = await mapLimite(nouveaux, 4, async (a) => {
+  const resultats = await mapLimite(nouveaux, 4, async (a): Promise<'insere' | 'deja' | 'echec'> => {
     let image: string | null = null
     try {
       image = await copierImage(db, a.imageUrl)
-      const insere = await insererArticle(db, a, image, cfg)
-      if (!insere) { if (image) await supprimerImage(db, image); return false }
-      return true
+      const r = await insererArticle(db, a, image, cfg)
+      if (r !== 'insere' && image) await supprimerImage(db, image)
+      return r
     } catch (e) {
       console.error('[facebook] article', a.postId, e instanceof Error ? e.message : e)
       if (image) await supprimerImage(db, image)
-      return false
+      return 'echec'
     }
   })
-  for (const ok of resultats) { if (ok) nbArticles++; else echecs++ }
+  for (const r of resultats) {
+    if (r === 'insere') nbArticles++
+    else if (r === 'echec') echecs++
+  }
 
   // Agenda : un post avec un hashtag d'agenda + date et heure lisibles crée un rendez-vous.
   const maintenant = new Date()
@@ -407,7 +410,9 @@ async function ingererDataset(
     if (echecs) message += ` ${echecs} échec${echecs > 1 ? 's' : ''}.`
   }
 
-  const ok = echecs === 0 || nbArticles + nbEvenements > 0
+  // Un échec partiel laisse le statut en erreur : le passage suivant (webhook, cron
+  // ou bouton d'import) réessaiera le même dataset, les posts déjà importés étant ignorés.
+  const ok = echecs === 0
   await enregistrerEtat(db, {
     statut: ok ? 'ok' : 'erreur', message, articles: nbArticles, evenements: nbEvenements, dataset_id: datasetId,
   })
@@ -477,11 +482,12 @@ export function synchroniserDernierRun(options: { limite?: number } = {}): Promi
 }
 
 /** Vérifie un run précis (utilisé par le webhook quand seul l'identifiant est fourni). */
-export function synchroniserRunId(runId: string): Promise<ResultatSynchronisation> {
+export function synchroniserRunId(runId: string, options: { limite?: number } = {}): Promise<ResultatSynchronisation> {
   return avecEtat(async (db) => {
     const run = await recupererRun(runId)
     if (run.status === 'SUCCEEDED' && run.defaultDatasetId) {
-      return ingererDataset(db, run.defaultDatasetId)
+      const res = await ingererDataset(db, run.defaultDatasetId, { limite: options.limite })
+      return { ...res, run_id: run.id }
     }
     if (run.status === 'READY' || run.status === 'RUNNING') {
       const message = `Run Apify ${run.id} encore en cours.`

@@ -20,13 +20,13 @@ function Pastille({ ok, oui = 'oui', non = 'non' }: { ok: boolean; oui?: string;
 
 export default async function Facebook() {
   const cfg = etatConfigurationFacebook()
-  const db = supabaseAdmin()
   let etat: Synchronisation | null = null
   let articles: ArticleImporte[] = []
   let evenements: EvenementImporte[] = []
   let schemaPret = true
 
   try {
+    const db = supabaseAdmin()
     const r = await db.from('synchronisations').select('*').eq('source', 'facebook').maybeSingle()
     if (r.error) throw r.error
     etat = (r.data as Synchronisation | null) ?? null

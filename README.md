@@ -9,7 +9,7 @@ Site web de la paroisse catholique Saint Joachim d'Angré Extension (Abidjan), a
 
 ```bash
 npm install
-cp .env.example .env.local   # puis remplir les valeurs
+cp .env.example .env            # puis remplir les valeurs
 npm run pin:hash -- 12345678 # copier le résultat dans ADMIN_PIN_HASH
 npm run secret               # copier le résultat dans ADMIN_SESSION_SECRET
 npm run dev                  # http://localhost:3000 et http://localhost:3000/admin
@@ -24,18 +24,18 @@ npm run dev                  # http://localhost:3000 et http://localhost:3000/ad
 | `SUPABASE_SECRET_KEY` | idem, clé « secret » (ou ancienne `service_role`) | Écritures de l'admin. **Ne jamais la publier.** |
 | `ADMIN_PIN_HASH` | page `/admin/connexion` du site (tant que la variable est vide) ou `npm run pin:hash -- <code>` | Empreinte du PIN (le PIN lui-même n'est stocké nulle part) |
 | `ADMIN_SESSION_SECRET` | `npm run secret` | Signature des sessions (32 caractères minimum) |
-| `NEXT_PUBLIC_SITE_URL` | adresse du site | Plan du site, partage, webhook Apify |
+| `NEXT_PUBLIC_SITE_URL` | adresse du site (ex. `https://paroisse-saint-joachim.vercel.app`) | Plan du site, partage, webhook Apify |
 | `APIFY_TOKEN` | Apify › Account › Integrations | Jeton de l'acteur Facebook (ne jamais le publier) |
 | `APIFY_FACEBOOK_TASK_ID` | `npm run apify:setup` | Tâche Apify planifiée à lancer |
 | `FACEBOOK_SYNC_SECRET` | `npm run apify:setup` | Secret du webhook Apify et de `/api/facebook/sync` |
-| `CRON_SECRET` | `npm run secret` | Rattrapage quotidien Vercel Cron (facultatif) |
+| `CRON_SECRET` | `npm run apify:setup` | Secret du cron Vercel quotidien de rattrapage |
 
 Changer le PIN : générer une nouvelle empreinte (`npm run pin:hash`, ou vider `ADMIN_PIN_HASH` pour retrouver l'outil de la page de connexion), la mettre dans Vercel, redéployer.
 Déconnecter tout le monde : remplacer `ADMIN_SESSION_SECRET`.
 
 ## Synchronisation Facebook (Apify)
 
-Un jeton API ne surveille rien tout seul : Apify exécute l'acteur `apify/facebook-posts-scraper` sur la page [`DieuBatit`](https://www.facebook.com/DieuBatit) via une **tâche planifiée** (06 h et 18 h, heure d'Abidjan), puis prévient le site par **webhook** dès qu'un run réussit. Le site copie alors les nouvelles publications dans Supabase (`articles`, et `evenements` pour les posts concernés), ainsi que leurs photos dans le bucket `photos` (les URL Facebook expirent). Un **cron Vercel quotidien** rattrape le dernier run réussi si le webhook n'est pas appelé. Tout est aussi pilotable depuis `/admin/facebook`.
+Un jeton API ne surveille rien tout seul : Apify exécute l'acteur `apify/facebook-posts-scraper` sur la page [`DieuBatit`](https://www.facebook.com/DieuBatit) via une **tâche planifiée** (06 h et 18 h, heure d'Abidjan), puis prévient le site par **webhook** dès qu'un run réussit. Le site copie alors les nouvelles publications dans Supabase (`articles`, et `evenements` pour les posts concernés), ainsi que leurs photos dans le bucket `photos` (les URL Facebook expirent). Un **cron Vercel quotidien** (21 h UTC) rattrape le dernier run réussi si le webhook n'est pas appelé. Tout est aussi pilotable depuis `/admin/facebook`.
 
 Mise en place :
 
@@ -44,13 +44,14 @@ Mise en place :
    ```bash
    npm run apify:setup -- --site https://paroisse-saint-joachim.vercel.app
    ```
-   Le script crée (ou met à jour) la tâche Apify, sa planification et le webhook. Il ajoute `APIFY_FACEBOOK_TASK_ID` et `FACEBOOK_SYNC_SECRET` dans `.env`. Sans `--site`, il crée seulement la tâche et la planification ; relancez-le avec l'adresse publique une fois le site déployé.
-3. Recopier dans Vercel (Production et Preview) : `APIFY_TOKEN`, `APIFY_FACEBOOK_TASK_ID`, `FACEBOOK_SYNC_SECRET`, `CRON_SECRET` (généré avec `npm run secret`), puis redéployer.
+   Le script crée (ou met à jour) la tâche Apify, sa planification et le webhook. Il ajoute dans `.env` `APIFY_FACEBOOK_TASK_ID`, `FACEBOOK_SYNC_SECRET`, `CRON_SECRET` et `NEXT_PUBLIC_SITE_URL`. Sans `--site`, il crée seulement la tâche et la planification ; relancez-le avec l'adresse publique une fois le site déployé.
+3. Recopier dans Vercel (Production et Preview) : `APIFY_TOKEN`, `APIFY_FACEBOOK_TASK_ID`, `FACEBOOK_SYNC_SECRET`, `CRON_SECRET` et `NEXT_PUBLIC_SITE_URL`, puis redéployer.
+4. Pour un **premier import** de publications déjà collectées : dans `/admin/facebook`, coller l'identifiant d'un dataset Apify (Apify Console › Storage › Datasets) et cliquer sur « Importer ce dataset » (25 publications les plus récentes), ou appeler `POST /api/facebook/sync` avec `{ "datasetId": "..." }`.
 
 Comportement :
 
-- Chaque run est limité à **10 posts** (`resultsLimit`), aux publications de moins de 24 h (`onlyPostsNewerThan`) et à **0,25 $** maximum (`maxTotalChargeUsd`) pour rester dans les crédits gratuits Apify. Ne relancez pas l'acteur sur des centaines de posts : 600 posts avaient coûté 3 $.
-- Les posts déjà importés ne sont jamais dupliqués (index unique `source, source_id`) et ne sont pas écrasés : une actualité modifiée dans l'admin garde vos corrections.
+- Chaque run est limité à **10 posts** (`resultsLimit`), aux publications de moins de **3 jours** (`onlyPostsNewerThan`) et à **0,25 $** maximum (`maxTotalChargeUsd`) pour rester dans les crédits gratuits Apify. Ne relancez pas l'acteur sur des centaines de posts : 600 posts avaient coûté 3 $.
+- Les posts déjà importés ne sont jamais dupliqués (index unique `source, source_id`) et ne sont pas écrasés : une actualité modifiée dans l'admin garde vos corrections. Un run qui repasse sur un post récent le relit donc sans le réimporter (coût Apify minime).
 - Par défaut les posts sont publiés directement (`FACEBOOK_AUTO_PUBLISH=true`) ; mettre `false` pour les importer en brouillons à relire dans `/admin/actualites`.
 - **Agenda** : un post contenant le hashtag `#agenda` (modifiable via `FACEBOOK_EVENT_HASHTAGS`) et une date avec une heure lisible crée un rendez-vous, par exemple `#agenda 24/12/2026 à 18h30` ou `#agenda 5 janvier 2027 à 9 h`. Un post ancien ou sans date précise reste une actualité.
 - Un run encore en cours au bout d'une minute est signalé « en cours » ; le webhook ou le cron quotidien termine l'import.
@@ -64,8 +65,8 @@ Comportement :
 
 ## Base de données
 
-Les migrations sont dans `supabase/migrations/` et sont déjà appliquées au projet Supabase `saintjoachim`.
-Pour une nouvelle base : les exécuter dans l'ordre (SQL Editor ou `supabase db push`).
+Les migrations sont dans `supabase/migrations/` et s'exécutent dans l'ordre (SQL Editor ou `supabase db push`).
+La migration `20261216000006_facebook_sync.sql` doit être appliquée avant d'utiliser la synchronisation Facebook.
 
 ## Organisation du code
 

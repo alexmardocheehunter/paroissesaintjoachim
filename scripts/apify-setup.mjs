@@ -96,7 +96,7 @@ async function principal() {
   const input = {
     startUrls: [{ url: pageUrl }],
     resultsLimit: limite,
-    onlyPostsNewerThan: env('FACEBOOK_ONLY_POSTS_NEWER_THAN') || '1 day',
+    onlyPostsNewerThan: env('FACEBOOK_ONLY_POSTS_NEWER_THAN') || '3 days',
     captionText: false,
   }
   const options = {
@@ -163,12 +163,18 @@ async function principal() {
     console.log(`Planification créée : ${cron} (${FUSEAU})`)
   }
 
-  // 3. Secret partagé webhook / route de synchronisation
+  // 3. Secrets partagés (webhook et cron Vercel)
   let secret = env('FACEBOOK_SYNC_SECRET')
   if (!secret) {
     secret = randomBytes(32).toString('base64url')
     majEnv('FACEBOOK_SYNC_SECRET', secret)
     console.log('FACEBOOK_SYNC_SECRET généré et enregistré dans .env (à recopier dans Vercel).')
+  }
+  let cronSecret = env('CRON_SECRET')
+  if (!cronSecret) {
+    cronSecret = randomBytes(32).toString('base64url')
+    majEnv('CRON_SECRET', cronSecret)
+    console.log('CRON_SECRET généré et enregistré dans .env (à recopier dans Vercel).')
   }
 
   // 4. Webhook (nécessite l'adresse publique du site)
@@ -192,6 +198,11 @@ async function principal() {
     if (['localhost', '127.0.0.1'].includes(new URL(cible).hostname)) {
       console.log('Webhook ignoré : Apify ne peut pas appeler localhost. Relancez avec l’adresse publique du site.')
     } else {
+      const base = new URL(cible).origin
+      if (!env('NEXT_PUBLIC_SITE_URL')) {
+        majEnv('NEXT_PUBLIC_SITE_URL', base)
+        console.log(`NEXT_PUBLIC_SITE_URL enregistré dans .env : ${base}`)
+      }
       const corpsWebhook = {
         eventTypes: ['ACTOR.RUN.SUCCEEDED'],
         condition: { actorTaskId: taskId },
@@ -215,10 +226,11 @@ async function principal() {
 
   console.log('')
   console.log('À faire dans Vercel (Production et Preview), puis redéployer :')
-  console.log(`  - APIFY_TOKEN (déjà dans .env, ne pas le diffuser)`)
+  console.log('  - APIFY_TOKEN (déjà dans .env, ne pas le diffuser)')
   console.log(`  - APIFY_FACEBOOK_TASK_ID=${taskId}`)
   console.log('  - FACEBOOK_SYNC_SECRET (valeur dans .env, ne pas la diffuser)')
-  console.log('  - CRON_SECRET (facultatif mais conseillé : npm run secret) pour le rattrapage quotidien')
+  console.log('  - CRON_SECRET (valeur dans .env, ne pas la diffuser) pour le rattrapage quotidien')
+  console.log('  - NEXT_PUBLIC_SITE_URL (adresse publique du site)')
   console.log('  - appliquer supabase/migrations/20261216000006_facebook_sync.sql dans Supabase')
 }
 

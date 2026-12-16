@@ -94,15 +94,15 @@ export async function POST(req: Request) {
     ) as Corps
     const datasetId = texte(ressource.defaultDatasetId) ?? texte(corps.defaultDatasetId)
     if (datasetId) return reponse(await synchroniserDataset(datasetId, { limite }))
-    const runId = texte(ressource.id) ?? texte(corps.resourceId)
-    if (runId) return reponse(await synchroniserRunId(runId))
+    const runId = texte(ressource.id) ?? texte(ressource.actorRunId) ?? texte(corps.resourceId)
+    if (runId) return reponse(await synchroniserRunId(runId, { limite }))
     return NextResponse.json({ ok: true, ignore: true, message: 'Webhook sans dataset ni run.' })
   }
 
   const datasetId = texte(corps.datasetId)
   if (datasetId) return reponse(await synchroniserDataset(datasetId, { limite }))
   const runId = texte(corps.runId)
-  if (runId) return reponse(await synchroniserRunId(runId))
+  if (runId) return reponse(await synchroniserRunId(runId, { limite }))
   const action = texte(corps.action)
   if (action === 'run') return reponse(await synchroniserRun({ limite }))
   if (action === 'latest' || !action) return reponse(await synchroniserDernierRun({ limite }))

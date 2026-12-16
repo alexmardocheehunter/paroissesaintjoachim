@@ -21,6 +21,8 @@ Version du 15 décembre 2026. Base : maquette HTML v1 validée (charte marron / 
 
 Pas d'ORM, pas de bibliothèque d'interface : dépendances limitées à `next`, `react`, `@supabase/supabase-js`, `zod`, `server-only`.
 
+Synchronisation Facebook : un jeton Apify ne surveille rien à lui seul. Une **tâche planifiée Apify** (acteur `apify/facebook-posts-scraper`, 2×/jour) collecte les nouvelles publications, puis un **webhook** appelle `POST /api/facebook/sync` (secret partagé) pour les importer dans Supabase ; un **cron Vercel** quotidien rattrape le dernier run réussi. Les photos Facebook, dont les URL expirent, sont copiées dans le bucket `photos`. Le détail est dans le README.
+
 ## 3. Pages publiques
 
 | Adresse | Contenu | Source des données |
@@ -107,10 +109,11 @@ Migration `20261216000006_facebook_sync.sql` : ajoute `source`, `source_id`, `so
 
 ## 8. Déploiement
 
-1. Supabase : schéma déjà appliqué au projet `saintjoachim`.
+1. Supabase : schéma initial déjà appliqué au projet `saintjoachim` ; appliquer les migrations suivantes, dont `20261216000006_facebook_sync.sql` pour la synchronisation Facebook.
 2. Vercel : importer le dépôt GitHub, renseigner les variables de `.env.example`, déployer.
 3. Générer le PIN : `npm run pin:hash -- <code>` ; le secret de session : `npm run secret`.
-4. Plus tard : brancher le nom de domaine dans Vercel et mettre à jour `NEXT_PUBLIC_SITE_URL`.
+4. Facebook : renseigner `APIFY_TOKEN`, lancer `npm run apify:setup -- --site https://paroisse-saint-joachim.vercel.app` (tâche planifiée, webhook et secrets), recopier les variables dans Vercel, redéployer, puis importer un premier dataset depuis `/admin/facebook`.
+5. Plus tard : brancher le nom de domaine dans Vercel et mettre à jour `NEXT_PUBLIC_SITE_URL` (puis relancer `npm run apify:setup -- --site <nouvelle adresse>` pour le webhook).
 
 ## 9. Hors périmètre v1 / pistes
 
