@@ -7,7 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 
 export default async function AlbumsAdmin({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams
-  const { data } = await supabaseAdmin().from('albums').select('*, photos(count)').order('date_evenement', { ascending: false, nullsFirst: false }).order('cree_le', { ascending: false })
+  const { data } = await supabaseAdmin().from('albums').select('*, photos!photos_album_id_fkey(count)').order('date_evenement', { ascending: false, nullsFirst: false }).order('cree_le', { ascending: false })
   const albums = (data ?? []) as { id: string; titre: string; date_evenement: string | null; publie: boolean; photos: { count: number }[] }[]
   return (
     <>

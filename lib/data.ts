@@ -101,7 +101,7 @@ function avecPhotos(a: AlbumBrut): AlbumAvecPhotos {
 
 export async function getAlbums(): Promise<AlbumAvecPhotos[]> {
   const r = await lire<AlbumBrut[]>('albums', [], () =>
-    supabasePublic().from('albums').select('*, photos(*)').order('date_evenement', { ascending: false, nullsFirst: false }).order('cree_le', { ascending: false }))
+    supabasePublic().from('albums').select('*, photos!photos_album_id_fkey(*)').order('date_evenement', { ascending: false, nullsFirst: false }).order('cree_le', { ascending: false }))
   return r.map(avecPhotos)
 }
 
@@ -111,7 +111,7 @@ export async function getDernierAlbum(): Promise<AlbumAvecPhotos | null> {
 }
 
 export async function getAlbum(slug: string): Promise<AlbumAvecPhotos | null> {
-  const r = await lire<AlbumBrut[]>('album', [], () => supabasePublic().from('albums').select('*, photos(*)').eq('slug', slug).limit(1))
+  const r = await lire<AlbumBrut[]>('album', [], () => supabasePublic().from('albums').select('*, photos!photos_album_id_fkey(*)').eq('slug', slug).limit(1))
   return r[0] ? avecPhotos(r[0]) : null
 }
 

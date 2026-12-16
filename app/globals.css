@@ -430,3 +430,6 @@ a:hover .ph>img{transform:scale(1.03)}
 .pagination{display:flex;gap:12px;margin-top:32px}
 .carte .ph .plaque.sur-photo{position:absolute;left:14px;top:14px}
 .portrait>img{object-position:50% 18%}
+/* La photo du héros reste sous le dégradé qui rend le texte lisible. */
+.heros .ph{z-index:0}
+.heros::after{z-index:1}
