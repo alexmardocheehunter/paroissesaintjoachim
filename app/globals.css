@@ -114,6 +114,7 @@ a:hover .ph::before{transform:scale(1.03)}
 .flash .wrap{display:flex;align-items:center;gap:14px;min-height:44px;padding-top:6px;padding-bottom:6px}
 .flash .msg{flex:1;font-size:15px;transition:opacity 300ms}
 .flash .msg.cache{opacity:0}
+.flash .flash-lien{color:var(--marron);font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .flash button{border:0;background:transparent;color:var(--marron);cursor:pointer;font-size:13px;font-weight:700;min-width:44px;min-height:36px}
 
 /* ---------- Héros ---------- */

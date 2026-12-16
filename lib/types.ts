@@ -13,7 +13,7 @@ export type Parametres = {
   paroisse: ParamParoisse; accueil: ParamAccueil; cure: ParamCure; saint: ParamSaint; don: ParamDon
 }
 
-export type InfoFlash = { id: string; message: string; actif: boolean; date_fin: string | null; ordre: number }
+export type InfoFlash = { id: string; message: string; lien: string | null; actif: boolean; date_fin: string | null; ordre: number }
 export type Horaire = {
   id: string; groupe_id: string; heure: string | null; libelle: string | null
   description: string; est_messe: boolean; ordre: number

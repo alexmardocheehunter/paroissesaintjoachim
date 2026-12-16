@@ -47,7 +47,7 @@ export function FormulaireRessource({ cle, id, champs, valeurs, urlBase, libelle
             <label key={c.nom}>{lbl}{aide}<textarea name={c.nom} defaultValue={String(val(c))} maxLength={c.max} rows={c.type === 'riche' ? 14 : 4} aria-invalid={!!e[c.nom]} />{err}</label>
           )
           default: {
-            const type = { texte: 'text', date: 'date', dateheure: 'datetime-local', nombre: 'number', heure: 'time' }[c.type] ?? 'text'
+            const type = ({ texte: 'text', date: 'date', dateheure: 'datetime-local', nombre: 'number', heure: 'time', lien: 'text' } as Record<string, string>)[c.type] ?? 'text'
             return <label key={c.nom}>{lbl}{aide}<input type={type} name={c.nom} defaultValue={String(val(c))} maxLength={c.max} aria-invalid={!!e[c.nom]} />{err}</label>
           }
         }

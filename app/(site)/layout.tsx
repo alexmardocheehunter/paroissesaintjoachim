@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <a className="lien-evitement" href="#contenu">Aller au contenu</a>
       <Liturgie initial={tempsLiturgique(new Date())} />
       <EnTete nom={p.paroisse.nom} lieu={p.paroisse.lieu} telephone={p.paroisse.telephone} />
-      <InfosFlash messages={flash.map(f => f.message)} />
+      <InfosFlash messages={flash.map(f => ({ texte: f.message, lien: f.lien ?? null }))} />
       <main id="contenu">{children}</main>
       <Pied p={p.paroisse} groupes={groupes} />
       <Revelation />

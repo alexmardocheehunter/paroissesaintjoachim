@@ -7,6 +7,8 @@ export const MOTIF_STOCKAGE = /^(site|albums\/[0-9a-f-]{36})\/[0-9a-f-]{36}\.jpg
 export const MOTIF_STATIQUE = /^\/photos\/[a-z0-9-]+\/[0-9]{2}\.jpg$/
 export const MOTIF_IMAGE = { test: (c: string) => MOTIF_STOCKAGE.test(c) || MOTIF_STATIQUE.test(c) }
 const MOTIF_UUID = /^[0-9a-f-]{36}$/
+/** Lien d'une info flash : page du site ou adresse https. */
+export const MOTIF_LIEN = /^(\/[A-Za-z0-9/_-]*|https:\/\/[^\s<>"']+)$/
 
 export type Resultat = { ok: true; valeurs: Record<string, unknown> } | { ok: false; erreurs: Record<string, string> }
 
@@ -32,6 +34,7 @@ function lireChamp(c: Champ, fd: FormData): { v?: unknown; e?: string } {
       return isNaN(Date.parse(iso)) ? { e: 'Date et heure invalides' } : { v: iso }
     }
     case 'heure': return /^([01]\d|2[0-3]):[0-5]\d$/.test(brut) ? { v: brut } : { e: 'Heure invalide (HH:MM)' }
+    case 'lien': return MOTIF_LIEN.test(brut) && !brut.startsWith('//') ? { v: brut } : { e: 'Lien invalide : une page du site (/…) ou une adresse https://' }
     case 'image': return MOTIF_IMAGE.test(brut) ? { v: brut } : { e: 'Image invalide' }
     case 'cache': return c.nom.endsWith('_id') && !MOTIF_UUID.test(brut) ? { e: 'Identifiant invalide' } : { v: brut }
     default: return { v: brut }

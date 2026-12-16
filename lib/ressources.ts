@@ -1,7 +1,7 @@
 // Description des contenus modifiables dans l'admin. Sert à la fois aux formulaires,
 // aux listes et à la validation côté serveur.
 
-export type TypeChamp = 'texte' | 'long' | 'riche' | 'date' | 'dateheure' | 'case' | 'nombre' | 'image' | 'jours' | 'heure' | 'cache'
+export type TypeChamp = 'texte' | 'long' | 'riche' | 'date' | 'dateheure' | 'case' | 'nombre' | 'image' | 'jours' | 'heure' | 'cache' | 'lien'
 
 export type Champ = {
   nom: string
@@ -35,6 +35,7 @@ export const RESSOURCES: Record<string, Ressource> = {
     aide: 'Messages courts qui défilent en haut de toutes les pages (changement d’horaire, fermeture du secrétariat…).',
     champs: [
       { nom: 'message', label: 'Message', type: 'long', requis: true, max: 300 },
+      { nom: 'lien', label: 'Lien « En savoir plus »', type: 'lien', max: 300, aide: 'Facultatif. Une page du site (ex. /actualites/mon-article) ou une adresse https://.' },
       { nom: 'date_fin', label: 'Masquer après le', type: 'date', aide: 'Facultatif. Le message disparaît automatiquement après cette date.' },
       { nom: 'ordre', label: 'Ordre', type: 'nombre', defaut: 0 },
       { nom: 'actif', label: 'Afficher sur le site', type: 'case', defaut: true },
