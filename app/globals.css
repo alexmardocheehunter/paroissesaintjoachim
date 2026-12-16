@@ -434,3 +434,6 @@ a:hover .ph>img{transform:scale(1.03)}
 /* La photo du héros reste sous le dégradé qui rend le texte lisible. */
 .heros .ph{z-index:0}
 .heros::after{z-index:1}
+.texte-riche .texte-image{margin:28px 0}
+.texte-riche .texte-image img{display:block;width:100%;max-width:960px;height:auto;max-height:80vh;object-fit:cover}
+.texte-riche .texte-image figcaption{font-size:14px;color:var(--encre-douce);margin-top:8px}

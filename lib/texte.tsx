@@ -6,6 +6,7 @@ import { sansProvisoire } from './provisoire'
 //   - élément       -> liste à puces
 //   **gras**        -> gras
 //   [texte](https://...) -> lien (http, https, mailto, tel)
+//   ![légende](/photos/dossier/01.jpg) seul sur sa ligne -> photo livrée avec le site
 //   ligne vide      -> nouveau paragraphe
 
 function enLigne(texte: string, cle: string): ReactNode[] {
@@ -34,6 +35,14 @@ export function TexteRiche({ texte: brut }: { texte: string | null | undefined }
       {blocs.map((bloc, b) => {
         const lignes = bloc.split('\n').filter(l => l.trim() !== '')
         if (!lignes.length) return null
+        const image = lignes.length === 1 ? /^!\[([^\]]*)\]\((\/photos\/[a-z0-9-]+\/[0-9]{2}\.jpg)\)$/.exec(lignes[0].trim()) : null
+        if (image) return (
+          <figure key={b} className="texte-image">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={image[2]} alt={image[1]} loading="lazy" decoding="async" />
+            {image[1] && <figcaption>{image[1]}</figcaption>}
+          </figure>
+        )
         if (lignes.length === 1 && lignes[0].startsWith('## '))
           return <h2 key={b}>{enLigne(lignes[0].slice(3), `h${b}`)}</h2>
         if (lignes.every(l => /^[-•]\s/.test(l)))

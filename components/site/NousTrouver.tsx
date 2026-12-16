@@ -24,7 +24,11 @@ export function NousTrouver({ p, titreNiveau = 'h2' }: { p: ParamParoisse; titre
       <div className="carte-plan ph clair monte">
         {src
           ? <iframe src={src} title={`Plan d'accès à la ${p.nom}`} loading="lazy" referrerPolicy="no-referrer" />
-          : <a href={lienItineraire(p)} target="_blank" rel="noopener noreferrer" className="lbl" style={{ zIndex: 2 }}>Ouvrir le plan dans Google Maps</a>}
+          : <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/photos/notre-eglise/01.jpg" alt="L'église Saint Joachim vue depuis le parvis" loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+            <a href={lienItineraire(p)} target="_blank" rel="noopener noreferrer" className="lbl" style={{ zIndex: 2 }}>Ouvrir le plan dans Google Maps</a>
+          </>}
       </div>
       <div className="coord monte">
         <Plaque>NOUS TROUVER</Plaque>
