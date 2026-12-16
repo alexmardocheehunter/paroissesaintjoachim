@@ -1,12 +1,12 @@
 // Configure la synchronisation Facebook de la paroisse sur Apify :
 //   - une tâche « paroisse-facebook-sync » (acteur apify/facebook-posts-scraper, petits volumes) ;
-//   - une planification deux fois par jour (06 h et 18 h, heure d'Abidjan) ;
+//   - une planification une fois par jour (18 h, heure d'Abidjan) pour limiter le coût Apify ;
 //   - un webhook vers /api/facebook/sync si l'adresse publique du site est fournie.
 //
 // Usage :
 //   npm run apify:setup
 //   npm run apify:setup -- --site https://paroisse-saint-joachim.vercel.app
-// Options : --site URL, --cron "0 6,18 * * *", --limit 10
+// Options : --site URL, --cron "0 18 * * *", --limit 10
 // Le script est idempotent : relancez-le sans crainte, il met à jour l'existant.
 import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..')
 const NOM_TACHE = 'paroisse-facebook-sync'
 const PAGE_DEFAUT = 'https://www.facebook.com/DieuBatit'
-const CRON_DEFAUT = '0 6,18 * * *'
+const CRON_DEFAUT = '0 18 * * *'
 const FUSEAU = 'Africa/Abidjan'
 
 function lireEnvFichier(fichier) {
@@ -90,7 +90,7 @@ async function principal() {
   const limite = Number(option('--limit') ?? 10)
   if (!Number.isInteger(limite) || limite < 1 || limite > 50) throw new Error('--limit doit être un entier entre 1 et 50.')
   const cron = String(option('--cron') || env('APIFY_FACEBOOK_CRON') || CRON_DEFAUT).trim()
-  if (cron.split(/\s+/).length !== 5) throw new Error('Expression cron invalide (5 champs attendus, ex. "0 6,18 * * *").')
+  if (cron.split(/\s+/).length !== 5) throw new Error('Expression cron invalide (5 champs attendus, ex. "0 18 * * *").')
   const pageUrl = env('FACEBOOK_PAGE_URL') || PAGE_DEFAUT
 
   const input = {

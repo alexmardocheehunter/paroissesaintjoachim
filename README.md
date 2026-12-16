@@ -35,7 +35,7 @@ Déconnecter tout le monde : remplacer `ADMIN_SESSION_SECRET`.
 
 ## Synchronisation Facebook (Apify)
 
-Un jeton API ne surveille rien tout seul : Apify exécute l'acteur `apify/facebook-posts-scraper` sur la page [`DieuBatit`](https://www.facebook.com/DieuBatit) via une **tâche planifiée** (06 h et 18 h, heure d'Abidjan), puis prévient le site par **webhook** dès qu'un run réussit. Le site copie alors les nouvelles publications dans Supabase (`articles`, et `evenements` pour les posts concernés), ainsi que leurs photos dans le bucket `photos` (les URL Facebook expirent). Un **cron Vercel quotidien** (21 h UTC) rattrape le dernier run réussi si le webhook n'est pas appelé. Tout est aussi pilotable depuis `/admin/facebook`.
+Un jeton API ne surveille rien tout seul : Apify exécute l'acteur `apify/facebook-posts-scraper` sur la page [`DieuBatit`](https://www.facebook.com/DieuBatit) via une **tâche planifiée une fois par jour** (18 h, heure d’Abidjan, pour ménager le crédit Apify), puis prévient le site par **webhook** dès qu'un run réussit. Le site copie alors les nouvelles publications dans Supabase (`articles`, et `evenements` pour les posts concernés), ainsi que leurs photos dans le bucket `photos` (les URL Facebook expirent). Un **cron Vercel quotidien** (21 h UTC) rattrape le dernier run réussi si le webhook n'est pas appelé. Tout est aussi pilotable depuis `/admin/facebook`.
 
 Mise en place :
 
