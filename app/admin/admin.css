@@ -86,3 +86,4 @@
 .a-filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .a-filtres a{padding:6px 12px;border:1px solid var(--filet);background:#fff;text-decoration:none;color:var(--encre);border-radius:16px;font-size:14px}
 .a-filtres a[aria-current]{background:var(--marron);color:#fff;border-color:var(--marron)}
+.a-connexion input::placeholder{letter-spacing:.04em;font-size:17px}
