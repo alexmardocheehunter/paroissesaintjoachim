@@ -1,4 +1,5 @@
 import type { ParamParoisse } from '@/lib/types'
+import { sansProvisoire } from '@/lib/provisoire'
 import { Plaque } from './Plaque'
 
 export function lienItineraire(p: ParamParoisse): string {
@@ -29,7 +30,7 @@ export function NousTrouver({ p, titreNiveau = 'h2' }: { p: ParamParoisse; titre
         <Plaque>NOUS TROUVER</Plaque>
         <H className="titre-section" id="t-trouver" style={{ marginBottom: 28 }}>Venir à la <em>paroisse</em></H>
         <dl>
-          <div><dt>Adresse</dt><dd>{p.adresse}{p.reperes && <><br /><span style={{ color: 'var(--encre-douce)' }}>{p.reperes}</span></>}</dd></div>
+          <div><dt>Adresse</dt><dd>{p.adresse}{sansProvisoire(p.reperes) && <><br /><span style={{ color: 'var(--encre-douce)' }}>{sansProvisoire(p.reperes)}</span></>}</dd></div>
           {p.secretariat && <div><dt>Secrétariat</dt><dd>{p.secretariat}</dd></div>}
           {p.telephone && <div><dt>Téléphone</dt><dd><a href={`tel:${tel}`}>{p.telephone}</a></dd></div>}
           {p.email && <div><dt>E-mail</dt><dd><a href={`mailto:${p.email}`}>{p.email}</a></dd></div>}

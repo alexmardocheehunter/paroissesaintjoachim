@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { EntetePage } from '@/components/site/EntetePage'
 import { getPage } from '@/lib/data'
 import { TexteRiche } from '@/lib/texte'
+import { sansProvisoire } from '@/lib/provisoire'
 
 export const revalidate = 300
 // Pages générées à la première visite puis mises en cache (ISR).
@@ -21,7 +22,9 @@ export default async function PageLibre({ params }: Props) {
   return (
     <>
       <EntetePage plaque="PAROISSE SAINT JOACHIM" titre={page.titre} intro={page.introduction} />
-      <section className="section"><div className="wrap"><TexteRiche texte={page.contenu} /></div></section>
+      <section className="section"><div className="wrap">{sansProvisoire(page.contenu)
+        ? <TexteRiche texte={page.contenu} />
+        : <p className="vide">Cette page est en cours de rédaction.</p>}</div></section>
     </>
   )
 }

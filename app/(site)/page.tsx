@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { sansProvisoire } from '@/lib/provisoire'
 import { Galerie } from '@/components/site/Galerie'
 import { HorairesCartes } from '@/components/site/HorairesCartes'
 import { Icone } from '@/components/site/Icones'
@@ -183,7 +184,7 @@ export default async function Accueil() {
             <Plaque>NOTRE PATRON</Plaque>
             <h2 className="titre-section" id="t-saint">Saint <em>Joachim</em></h2>
             {saint.texte && <p style={{ marginTop: 20 }}>{saint.texte}</p>}
-            {saint.fete && <p className="fete">{saint.fete}</p>}
+            {sansProvisoire(saint.fete) && <p className="fete">{sansProvisoire(saint.fete)}</p>}
             <Link className="lien-fleche" href="/prier-saint-joachim">Prier saint Joachim</Link>
           </div>
         </div>

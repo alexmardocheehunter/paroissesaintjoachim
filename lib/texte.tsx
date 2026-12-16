@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
+import { sansProvisoire } from './provisoire'
 
 // Mise en forme simple et sûre du texte saisi dans l'admin (aucun HTML interprété) :
 //   ## Titre        -> intertitre
@@ -24,7 +25,8 @@ function enLigne(texte: string, cle: string): ReactNode[] {
   return out
 }
 
-export function TexteRiche({ texte }: { texte: string | null | undefined }) {
+export function TexteRiche({ texte: brut }: { texte: string | null | undefined }) {
+  const texte = sansProvisoire(brut)
   if (!texte) return null
   const blocs = texte.replace(/\r\n/g, '\n').split(/\n{2,}/)
   return (
