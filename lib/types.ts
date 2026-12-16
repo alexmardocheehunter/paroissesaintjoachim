@@ -27,9 +27,15 @@ export type Annonce = {
 export type Article = {
   id: string; slug: string; titre: string; resume: string | null; contenu: string | null; categorie: string
   auteur: string; image_chemin: string | null; date_publication: string; publie: boolean; a_la_une: boolean
+  source?: string; source_id?: string | null; source_url?: string | null
 }
 export type Evenement = {
   id: string; titre: string; debut: string; fin: string | null; lieu: string | null; description: string | null; publie: boolean
+  source?: string; source_id?: string | null; source_url?: string | null
+}
+export type Synchronisation = {
+  source: string; derniere_execution: string | null; statut: string; message: string | null
+  nb_articles: number; nb_evenements: number; dataset_id: string | null; mis_a_jour: string
 }
 export type Mouvement = {
   id: string; slug: string; nom: string; sous_titre: string | null; horaire: string | null; description: string | null

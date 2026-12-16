@@ -1,0 +1,21 @@
+{
+  "pageUrl": "https://www.facebook.com/DieuBatit",
+  "scrapedAt": "2026-12-16T15:47:31.013Z",
+  "maxPostsRequested": 600,
+  "posts": {
+    "count": 600,
+    "runId": "eHZR5bHJ4a2so9T5q",
+    "datasetId": "M2iunyTZhz9X8iGAm",
+    "consoleUrl": "https://console.apify.com/actors/runs/eHZR5bHJ4a2so9T5q"
+  },
+  "pagePhotos": {
+    "count": 600,
+    "runId": "yaeINEdtFiMVj16tQ",
+    "datasetId": "pmxzftVGvwNrR7mfE",
+    "consoleUrl": "https://console.apify.com/actors/runs/yaeINEdtFiMVj16tQ"
+  },
+  "photosDownloaded": 1693,
+  "photosFailed": 0,
+  "estimatedCostUsd": 3.66,
+  "pricingNote": "Estimation sur le plan gratuit Apify (5 $ / 1000 posts, 1,10 $ / 1000 photos). Le plan Starter réduit le coût des posts à 4 $ / 1000."
+}
