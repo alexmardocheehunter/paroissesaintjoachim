@@ -32,7 +32,7 @@ export default async function ArticlePage({ params }: Props) {
           <p className="meta">{dateLongue(a.date_publication)} · {a.auteur}</p>
           {img && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={img} alt="" style={{ width: '100%', maxWidth: 960, margin: '8px 0 32px', aspectRatio: '16/9', objectFit: 'cover' }} />
+            <img src={img} alt="" style={{ display: 'block', width: 'auto', height: 'auto', maxWidth: 'min(100%, 960px)', maxHeight: '85vh', margin: '8px 0 32px' }} />
           )}
           <TexteRiche texte={a.contenu} />
         </div>
