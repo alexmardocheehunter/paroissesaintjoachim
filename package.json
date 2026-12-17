@@ -1,0 +1,32 @@
+{
+  "name": "paroisse-saint-joachim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site web de la paroisse Saint Joachim d'Angré Extension (Abidjan)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "pin:hash": "node scripts/hash-pin.mjs",
+    "apify:setup": "node scripts/apify-setup.mjs",
+    "secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
