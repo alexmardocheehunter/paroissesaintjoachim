@@ -15,8 +15,29 @@ const BLOCAGE_GLOBAL_MIN = 30
  *   scrypt:N:r:p:sel:empreinte          (npm run pin:hash)
  *   pbkdf2:sha256:iterations:sel:empreinte (page /admin/connexion, calculée dans le navigateur)
  */
+/**
+ * Lit ADMIN_PIN_HASH en tolérant les erreurs de collage courantes :
+ * guillemets autour, « ADMIN_PIN_HASH= » devant, espaces ou retours à la ligne.
+ */
+function lireEmpreinte(): string {
+  let v = (process.env.ADMIN_PIN_HASH ?? '').trim()
+  v = v.replace(/^ADMIN_PIN_HASH\s*=\s*/i, '').trim()
+  v = v.replace(/^["'`]+|["'`]+$/g, '')
+  return v.replace(/\s+/g, '')
+}
+
+const MOTIF_SCRYPT = /^scrypt:\d+:\d+:\d+:[A-Za-z0-9_-]{16,}:[A-Za-z0-9_-]{22,}$/
+const MOTIF_PBKDF2 = /^pbkdf2:sha256:\d+:[A-Za-z0-9_-]{16,}:[A-Za-z0-9_-]{22,}$/
+
+/** absente : variable vide ; invalide : valeur qui n'est pas une empreinte produite par le site. */
+export function etatEmpreinte(): 'absente' | 'invalide' | 'ok' {
+  const v = lireEmpreinte()
+  if (!v) return 'absente'
+  return MOTIF_SCRYPT.test(v) || MOTIF_PBKDF2.test(v) ? 'ok' : 'invalide'
+}
+
 export function pinCorrect(pin: string): boolean {
-  const ref = process.env.ADMIN_PIN_HASH?.trim()
+  const ref = lireEmpreinte()
   if (!ref) return false
   const parts = ref.split(':')
   try {

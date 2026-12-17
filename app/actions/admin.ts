@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { effacerEchecs, exigerAdmin, fermerSession, noterEchec, ouvrirSession, pinCorrect, blocageRestant } from '@/lib/auth'
+import { effacerEchecs, exigerAdmin, fermerSession, noterEchec, ouvrirSession, pinCorrect, blocageRestant, etatEmpreinte } from '@/lib/auth'
 import { RESSOURCES, SLUGS_RESERVES } from '@/lib/ressources'
 import { slugifier } from '@/lib/slug'
 import { BUCKET, cheminMiniature, supabaseAdmin } from '@/lib/supabase'
@@ -26,6 +26,8 @@ export async function connexion(_: EtatAction, fd: FormData): Promise<EtatAction
   try {
     const attente = await blocageRestant()
     if (attente > 0) return { ok: false, message: `Trop d'essais. Réessayez dans ${attente} minute${attente > 1 ? 's' : ''}.` }
+    if (etatEmpreinte() === 'invalide')
+      return { ok: false, message: 'Le code ne peut pas être vérifié : la valeur ADMIN_PIN_HASH enregistrée dans Vercel n’est pas une empreinte valide. Créez-en une nouvelle ci-dessous.' }
     if (!/^\d{4,12}$/.test(pin) || !pinCorrect(pin)) {
       await noterEchec()
       await new Promise(r => setTimeout(r, 600))
